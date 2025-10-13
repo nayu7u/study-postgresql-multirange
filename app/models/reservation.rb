@@ -12,6 +12,26 @@ class Reservation < ApplicationRecord
     time_range&.end
   end
 
+  def self.reservable_range(range)
+    begin_str = range.first.to_s
+    end_str = range.last.to_s
+    tstzmultirange = "tstzmultirange('{[#{begin_str},#{end_str})}')"
+
+    result = ActiveRecord::Base.connection.execute(
+      <<~SQL
+        with r as (
+          select time_range from reservations
+        )
+        select unnest(#{tstzmultirange} - range_agg(r.time_range)) AS available_ranges
+        from r;
+      SQL
+    )
+
+    type = ActiveRecord::ConnectionAdapters::PostgreSQL::OID::Range.new(ActiveRecord::Type::DateTime.new)
+
+    result.to_a.map(&:values).flatten.map { type.deserialize(it) }
+  end
+
   private
 
   def time_range_present_and_valid
