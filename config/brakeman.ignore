@@ -1,0 +1,28 @@
+{
+  "ignored_warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "21a2d4632276ec55d914ecc63702e30a841d9203f790c94cd85a13b5e53a3aca",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/reservation.rb",
+      "line": 25,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "ActiveRecord::Base.connection.execute(\"with r as (\\n  select time_range from reservations\\n)\\nselect unnest(#{\"tstzmultirange('{[#{range.first.to_s},#{range.last.to_s})}')\"} - range_agg(r.time_range)) AS available_ranges\\nfrom r;\\n\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "Reservation",
+        "method": "Reservation.reservable_range"
+      },
+      "user_input": "range.first",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "rangeがユーザーの任意のテキスト入力でなければ良い"
+    }
+  ],
+  "brakeman_version": "7.1.0"
+}
